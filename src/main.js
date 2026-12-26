@@ -8,6 +8,7 @@ import { Catalogue, KINDS, loadJson } from './catalogue.js';
 import { Swarm, hidden } from './swarm.js';
 import { Globe } from './globe.js';
 import { Closeup, spark } from './closeup.js';
+import { modelNote } from './models.js';
 import { Breakup } from './breakup.js';
 import { Timeline } from './timeline.js';
 
@@ -31,7 +32,7 @@ const likeA = m => m < 12 ? 'less than the length of a bus' : m < 24 ? 'less tha
 // --- Stage ---
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.autoClear = false;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.002, 300);
 const globe = new Globe(scene, renderer), closeup = new Closeup(renderer);
 const clock = { t: Date.now(), rate: 60, on: true };
@@ -124,7 +125,7 @@ function fillList(force) {
 function choose(i) {
   picked = i; $('card').hidden = i < 0;
   if (i < 0) return;
-  const f = cat.facts(i, clock.t), rows = [['Belongs to', f.owner], ['Launched', f.launched ? new Date(f.launched + 'T00:00Z').toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'Not listed'], ['Altitude now', `${Math.round(f.altitude).toLocaleString()} km`], ['Speed', `${f.speed.toFixed(2)} km/s`], ['Once around', f.minutes < 200 ? `${Math.round(f.minutes)} min` : `${(f.minutes / 60).toFixed(1)} h`], ['Orbit tilt', `${f.tilt.toFixed(1)}°`], ['Catalogue number', String(f.id)]];
+  const f = cat.facts(i, clock.t), rows = [['Belongs to', f.owner], ['Launched', f.launched ? new Date(f.launched + 'T00:00Z').toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'Not listed'], ['Altitude now', `${Math.round(f.altitude).toLocaleString()} km`], ['Speed', `${f.speed.toFixed(2)} km/s`], ['Once around', f.minutes < 200 ? `${Math.round(f.minutes)} min` : `${(f.minutes / 60).toFixed(1)} h`], ['Orbit tilt', `${f.tilt.toFixed(1)}°`], ['Catalogue number', String(f.id)], ['3D model', modelNote(cat.identity(i))]];
   const shut = el('button', { type: 'button', className: 'shut', textContent: '×', ariaLabel: 'Close', onclick: () => { choose(-1); if (mode === 'follow') home(); } });
   const ride = el('button', { type: 'button', className: 'solid', textContent: 'Ride along', onclick: () => follow(i) });
   const check = el('button', { type: 'button', className: 'ghost', textContent: 'Check for near misses' }), bar = el('i'), out = el('ol'), status = el('p', { hidden: true });
@@ -153,7 +154,7 @@ function home() {
 }
 function follow(i) {
   setMode('follow'); view.yaw = view.pitch = 0; view.zoom = 1; scenario = { i };
-  closeup.enter([cat.kinds[i]], [cat.rows[i][0]]); clock.on = true; clock.rate = 1; choose(i); fly(3);
+  closeup.enter([cat.identity(i)]); clock.on = true; clock.rate = 1; choose(i); fly(3);
 }
 function watch(p) {
   choose(-1); preview = null; line.hover = null; line.chosen = p; view.yaw = view.pitch = 0; view.zoom = 1;
@@ -164,7 +165,7 @@ function watch(p) {
   const flat = out.clone().addScaledVector(up, -out.dot(up)); if (flat.length() < 0.25) flat.crossVectors(way, up);
   out.multiplyScalar(0.55).addScaledVector(flat.normalize(), 0.75).addScaledVector(up, 0.12).addScaledVector(way, 0.2).normalize();
   scenario = { p, way, up, out, done: false, sa: Float64Array.from(S), sb: Float64Array.from(S2) };
-  closeup.enter([cat.kinds[p.a], cat.kinds[p.b]], [cat.rows[p.a][0], cat.rows[p.b][0]]);
+  closeup.enter([cat.identity(p.a), cat.identity(p.b)]);
   clock.t = p.t - 45000; clock.on = true; setMode('meet'); fly(3.4); hud();
 }
 function hud() {

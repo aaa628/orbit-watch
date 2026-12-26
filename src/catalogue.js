@@ -38,6 +38,7 @@ export class Catalogue {
     return this.orbits.get(i);
   }
   count(kind) { return this.kinds.reduce((n, k) => n + (k === kind), 0); }
+  identity(i) { return { kind: this.kinds[i], number: this.rows[i][0], name: this.names[i], high: this.orbit(i).high - EARTH }; }
   find(id) { return this.rows.findIndex(r => r[0] === id); }
 
   search(text, max = 8) {

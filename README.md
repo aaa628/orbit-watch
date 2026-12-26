@@ -52,8 +52,8 @@ npm run data
 - Public orbit data is off by about a kilometre and drifts further each day. The *maths* agrees with CelesTrak to metres, but real distances are uncertain by far more. This is not a collision warning service.
 - Satellites that can steer may move. Passes between two Starlink satellites are left out for that reason: they adjust constantly, so predictions between them are mostly false alarms.
 - Some dead satellites aren't in the lists used here.
-- Spacecraft are drawn as simple models of their type, much larger than life. The collision assumes two 500 kg objects.
+- The Space Station, Hubble and about 20 others use NASA's 3D models of the real craft. Other satellites borrow a similar NASA model, and the card says which. Starlink, rockets and debris were drawn in code from their general design (`src/models.js`). All are shown much larger than life. The collision assumes two 500 kg objects.
 
 ## Credits
 
-Built with Claude Code. Orbits: [CelesTrak](https://celestrak.org). Earth textures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), two of them as combined by the [three.js](https://threejs.org) project; resized and recompressed. Stars: [HYG database](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0). Libraries: three.js and [satellite.js](https://github.com/shashwatak/satellite-js). Typeface: [B612](https://b612-font.com), designed for aircraft cockpits.
+Built with Claude Code. Spacecraft: [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (free and without copyright), simplified and with some surfaces redone; NASA doesn't endorse this project. Orbits: [CelesTrak](https://celestrak.org). Earth textures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0), two of them as combined by the [three.js](https://threejs.org) project; resized and recompressed. Stars: [HYG database](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0). Libraries: three.js and [satellite.js](https://github.com/shashwatak/satellite-js). Typeface: [B612](https://b612-font.com), designed for aircraft cockpits.

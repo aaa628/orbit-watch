@@ -25,6 +25,7 @@ export class Closeup {
     this.scene = new THREE.Scene(); this.scene.environment = surroundings(renderer); this.scene.environmentIntensity = 0.55;
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.001, 10);
     this.key = new THREE.DirectionalLight('#fff6e8', 4.2); this.bounce = new THREE.DirectionalLight('#6fa4ff', 0.9);
+    this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.radius = 2;
     this.scene.add(this.key, this.key.target, this.bounce, this.bounce.target);
     this.rails = [line('#fff', 2), line('#fff', 2)]; this.gap = line('#ff2e4d', 2.5, { depthTest: false });
     this.scene.add(...this.rails, this.gap);
@@ -40,22 +41,31 @@ export class Closeup {
     this.scene.add(this.pieces, this.blast);
   }
 
-  enter(kinds, seeds) {
+  enter(objects) {
+    const kinds = objects.map(o => o.kind), seeds = objects.map(o => o.number);
     this.leave(); this.on = true;
-    this.models = kinds.map((k, i) => { const m = buildModel(k, seeds[i]); m.userData = { kind: k, spin: new THREE.Vector3(Math.sin(seeds[i]), Math.cos(seeds[i] * 2), Math.sin(seeds[i] * 3)).normalize() }; this.scene.add(m); return m; });
+    this.models = kinds.map((k, i) => { const m = buildModel(objects[i]); m.userData = { ...m.userData, kind: k, spin: new THREE.Vector3(Math.sin(seeds[i]), Math.cos(seeds[i] * 2), Math.sin(seeds[i] * 3)).normalize() }; this.scene.add(m); return m; });
     kinds.forEach((k, i) => this.rails[i].material.color.set(KINDS[k].colour));
     for (const l of [...this.rails, this.gap]) l.visible = kinds.length === 2;
   }
   leave() {
-    for (const m of this.models) { this.scene.remove(m); m.traverse(o => o.geometry?.dispose()); }
+    for (const m of this.models) { this.scene.remove(m); }
     this.models = []; this.on = false; this.pieces.visible = this.blast.visible = false;
+  }
+
+  // Fits the shadow map around the models, so they shade themselves crisply at any scale.
+  shade(at, sun, size) {
+    const near = at.length === 2 && at[0].distanceTo(at[1]) < size * 5, reach = size * 1.5 + (near ? at[0].distanceTo(at[1]) / 2 : 0), s = this.key.shadow;
+    this.key.target.position.set(0, 0, 0); if (at[0] && !near) this.key.target.position.copy(at[0]); else if (near) this.key.target.position.addVectors(at[0], at[1]).multiplyScalar(0.5);
+    this.key.position.copy(sun).setLength(reach * 2).add(this.key.target.position);
+    Object.assign(s.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: reach * 0.5, far: reach * 3.5 }); s.camera.updateProjectionMatrix(); s.normalBias = size * 0.004; s.bias = -0.0006;
   }
 
   // at: positions in km from the middle. way: the direction one passes the other.
   update({ at, way, eye, quaternion, distance, sun, up, lit, time, scale }) {
     const c = this.camera;
     c.position.copy(eye); c.quaternion.copy(quaternion); c.near = distance * 0.01; c.far = distance * 400; c.updateProjectionMatrix(); c.updateMatrixWorld();
-    this.key.position.copy(sun); this.key.intensity = 0.9 + 3.4 * lit; this.bounce.position.copy(up).negate(); this.bounce.intensity = 0.5 + 0.55 * lit;
+    this.shade(at, sun, distance * scale); this.key.intensity = 0.9 + 3.4 * lit; this.bounce.position.copy(up).negate(); this.bounce.intensity = 0.5 + 0.55 * lit;
     this.scene.environmentIntensity = 0.5 + 0.15 * lit;
     const x = new THREE.Vector3(), z = new THREE.Vector3(), basis = new THREE.Matrix4();
     this.models.forEach((m, i) => {
