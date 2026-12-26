@@ -140,7 +140,7 @@ function choose(i) {
     });
   };
   const c = $('card'); c.style.setProperty('--k', KINDS[cat.kinds[i]].colour); c.scrollTop = 0;
-  c.replaceChildren(el('h2', { textContent: f.name }), shut, el('p', { className: 'kind', textContent: f.kind }), el('dl', {}, rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])), el('div', { className: 'acts' }, mode === 'follow' ? [] : ride, check), status, out);
+  c.replaceChildren(el('h2', { textContent: f.name }), shut, el('p', { className: 'kind', textContent: f.kind }), el('div', { className: 'acts' }, mode === 'follow' ? [] : ride, check), status, out, el('dl', {}, rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])));
   status.style.marginTop = '14px';
 }
 
@@ -235,7 +235,7 @@ function frame(now) {
       pose = closePose(a.clone().divideScalar(EARTH), out, up, D); close = { at: [V()], middle: a, way, up, D, scale: 0.34 }; }
   } else if (mode === 'meet') {
     const { p, way, up, out } = scenario, a = place(p.a), b = place(p.b), middle = a.clone().add(b).multiplyScalar(0.5), gap = a.distanceTo(b);
-    const D = Math.hypot(gap * 1.25, p.km * 2.9, 0.03) * fit() * view.zoom;
+    const D = Math.hypot(gap * 1.25, p.km * 3.3, 0.03) * fit() * view.zoom;
     pose = closePose(middle.clone().divideScalar(EARTH), out, up, D); close = { at: [a.sub(middle), b.sub(middle)], middle, way, up, D, scale: 0.13, gap };
   } else if (mode === 'crash') {
     const { p, sa, sb, up, out, b, way } = scenario, s = (clock.t - p.t) / 1000, middle = V();
@@ -251,7 +251,7 @@ function frame(now) {
 
   // Slide the Earth clear of the list on wide screens.
   const want = innerWidth <= 900 ? 0 : mode === 'follow' ? -160 : mode === 'globe' && innerWidth > 1000 ? 150 : 0; view.shift = Math.abs(want - view.shift) < 0.5 ? want : lerp(view.shift, want, 1 - Math.exp(-dt * 3));
-  const lift = innerWidth <= 760 && (mode === 'globe') ? innerHeight * 0.12 : mode === 'meet' ? innerHeight * 0.17 : mode === 'crash' ? innerHeight * 0.08 : 0; view.lift = lerp(view.lift ?? lift, lift, 1 - Math.exp(-dt * 3));
+  const lift = innerWidth <= 760 && (mode === 'globe') ? innerHeight * 0.12 : mode === 'meet' ? innerHeight * (scenario.done ? 0.21 : 0.17) : mode === 'crash' ? innerHeight * 0.08 : 0; view.lift = lerp(view.lift ?? lift, lift, 1 - Math.exp(-dt * 3));
   for (const c of [camera, closeup.camera]) { c.fov = camera.fov; c.aspect = camera.aspect; c.setViewOffset(innerWidth, innerHeight, -view.shift, view.lift, innerWidth, innerHeight); }
   camera.position.copy(eye); camera.quaternion.copy(turn); camera.updateMatrixWorld();
   globe.update(sun, gstime(jd(clock.t)), camera); swarm.uniforms.sun.value.copy(sun);
