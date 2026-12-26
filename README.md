@@ -1,8 +1,8 @@
 # Orbit Watch
 
-**Every tracked object in orbit, and the near misses coming next.**
+**29,500 real objects in orbit, and the near misses coming next.**
 
-About 29,500 satellites, rocket bodies and pieces of junk circle the Earth, most of them at about eight times the speed of a rifle bullet. Orbit Watch shows all of them on a live 3D Earth, works out which pairs are about to nearly hit each other, and lets you ride along when they do.
+About 29,500 satellites, rocket bodies and pieces of junk circle the Earth, most of them at about eight times the speed of a rifle bullet. Orbit Watch shows them on a live 3D Earth, works out which pairs are about to nearly hit each other, and lets you ride along when they do.
 
 Built for GenHacks 2026.
 
