@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit Watch</title>
+<meta name="claude:search" content="Orbit Watch is a live 3D Earth with every tracked satellite, rocket body and piece of space debris moving around it. It finds near misses over the next three days and lets you ride along with each one in slow motion, follow any satellite, or see what a collision would do. A dark, cinematic space tracker and simulator.">
+<meta name="description" content="Watch 29,000 real objects orbit the Earth, and see the near misses coming in the next three days.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='8' fill='%236fb1ff'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='5' fill='none' stroke='%23ff2e4d' stroke-width='2.5' transform='rotate(-25 16 16)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-mode="loading">
+<canvas id="view" aria-label="The Earth with satellites and debris in orbit"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<div id="loading" role="status"><h1>Orbit Watch</h1><p id="loadtext">Loading today's orbits</p><div class="bar"><i id="loadbar"></i></div></div>
+
+<header class="world">
+  <h1>Orbit Watch</h1>
+  <p id="tally"></p>
+</header>
+
+<form id="search" class="world" role="search">
+  <input id="find" type="search" placeholder="Find a satellite" aria-label="Find a satellite" autocomplete="off" spellcheck="false">
+  <ul id="hits" hidden></ul>
+</form>
+
+<aside id="coming" class="world">
+  <h2>Near misses</h2>
+  <div class="tabs" role="group" aria-label="Order"><button type="button" id="soonest" aria-pressed="true">Coming up</button><button type="button" id="closest" aria-pressed="false">Closest</button></div>
+  <ol id="list"></ol>
+</aside>
+
+<section id="card" hidden aria-live="polite"></section>
+<section id="meet" hidden aria-live="off"></section>
+<button type="button" id="back" hidden>Back to Earth</button>
+
+<footer class="world">
+  <div class="row">
+    <button type="button" id="play" aria-label="Pause"></button>
+    <div id="speeds" class="tabs" role="group" aria-label="Speed"></div>
+    <p id="clock"></p>
+    <button type="button" id="now">Now</button>
+    <div id="kinds" role="group" aria-label="Show or hide"></div>
+  </div>
+  <canvas id="line" tabindex="0" role="slider" aria-label="Time" aria-valuemin="0" aria-valuemax="100"></canvas>
+  <p id="tip" hidden></p>
+</footer>
+
+<button type="button" id="aboutbtn" class="world">About the data</button>
+<dialog id="about">
+  <h2>About the data</h2>
+  <p>Orbits come from <a href="https://celestrak.org">CelesTrak</a>, which shares the US Space Force's tracking data. These are from <b id="made"></b>.</p>
+  <p>Orbit Watch compares every object with every other one, about <b id="pairs"></b> million pairs, and works out when each pair passes closest. Given the same orbits, its answers match CelesTrak's own predictions to within a few metres.</p>
+  <p>Treat distances as estimates. Public orbits are off by about a kilometre and drift further each day, and satellites that can steer often move out of the way. This isn't a collision warning service.</p>
+  <p>Passes between two Starlink satellites are left out, because they steer around each other constantly. Some dead satellites aren't in the public list used here.</p>
+  <p>Spacecraft are simple models of each kind of object, drawn much larger than life. The collision view uses a simplified form of NASA's breakup model and assumes two 500 kg objects.</p>
+  <p>Earth textures by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (CC BY 4.0). Stars from the <a href="https://github.com/astronexus/HYG-Database">HYG database</a> (CC BY-SA 4.0).</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
